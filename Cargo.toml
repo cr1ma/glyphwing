@@ -38,6 +38,10 @@ features = [
 version = "0.62"
 features = ["Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D_Fxc"]
 
+[build-dependencies.winresource]
+version = "0.1"
+default-features = false
+
 [profile.release]
 opt-level = 3
 lto = true

@@ -1,4 +1,4 @@
-//! Embeds the manifest and precompiles the shaders, so the HLSL compiler is not needed at run time.
+//! Embeds the manifest, the icon and the version information, and precompiles the shaders, so the HLSL compiler is not needed at run time.
 use std::{env, fs, path::Path};
 use windows::core::{s, PCSTR};
 use windows::Win32::Graphics::Direct3D::{Fxc::*, ID3DBlob};
@@ -7,11 +7,21 @@ fn main() {
     let root = env::var("CARGO_MANIFEST_DIR").unwrap();
     println!("cargo:rerun-if-changed=app.manifest");
     println!("cargo:rerun-if-changed=src/shader.hlsl");
+    println!("cargo:rerun-if-changed=assets/icon.ico");
     println!("cargo:rustc-link-arg-bins=/MANIFEST:EMBED");
     println!("cargo:rustc-link-arg-bins=/MANIFESTUAC:NO");
     println!("cargo:rustc-link-arg-bins=/MANIFESTINPUT:{root}\\app.manifest");
     // Look for DLLs in System32 only, so that a file planted next to the program is never loaded.
     println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
+
+    winresource::WindowsResource::new()
+        .set_icon("assets/icon.ico")
+        .set("ProductName", "Glyphwing")
+        .set("FileDescription", "Glyphwing live wallpaper")
+        .set("OriginalFilename", "glyphwing.exe")
+        .set("LegalCopyright", "Copyright (c) 2026 Oleksandr. MIT License.")
+        .compile()
+        .unwrap();
 
     let src = fs::read(Path::new(&root).join("src/shader.hlsl")).unwrap();
     let out = env::var("OUT_DIR").unwrap();

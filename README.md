@@ -1,3 +1,5 @@
+<img src="assets/icon.png" width="96" alt="">
+
 # Glyphwing
 
 Live wallpaper for Windows made of glowing glyphs. Seven animated scenes play underneath your desktop icons, drawn natively with Direct3D 11: no browser, no video files.
@@ -19,11 +21,20 @@ Glyphwing has two independent features, and you can switch each one on or off:
 
 The default scene is **Butterflies**, shown at the top.
 
+## Download
+
+1. Download the zip file from the [latest release](https://github.com/cr1ma/glyphwing/releases/latest).
+2. Extract it to a permanent folder that you can write to, for example `Documents\Glyphwing`. Keep the EXE and the DLL together.
+3. Run `glyphwing.exe` and click the blue butterfly next to the clock.
+
+The program needs 64-bit (x86-64) Windows and a graphics card with Direct3D 10 or later. Nothing else has to be installed.
+
+The program is not code-signed, so Windows SmartScreen may show a warning on first start. Release files are built by [GitHub Actions](.github/workflows/release.yml) from the source in this repository.
+
 ## Build
 
 You need:
 
-- 64-bit (x86-64) Windows and a graphics card with Direct3D 10 or later
 - [Rust](https://rustup.rs), stable, `x86_64-pc-windows-msvc`
 - Visual Studio 2022 or its Build Tools with the "Desktop development with C++" workload (linker and Windows SDK)
 
@@ -37,11 +48,7 @@ If the build reports that the DLL is in use, Explorer is still holding it. Resta
 
 ## Use
 
-```powershell
-.\target\release\glyphwing.exe
-```
-
-A blue butterfly appears next to the clock. Windows may hide it behind the `^` arrow. Click it to open the menu:
+Run `glyphwing.exe`. A blue butterfly appears next to the clock. Windows may hide it behind the `^` arrow. Click it to open the menu:
 
 | Item | What it does | Default |
 |---|---|---|
@@ -146,6 +153,11 @@ Build the module with logging. This variant writes the taskbar's element tree to
 cargo build --release -p glyphwing-taskbar --features log
 ```
 
+### Publishing a release
+
+1. Update `version` in `Cargo.toml` and add a section to `CHANGELOG.md`.
+2. Push a tag with the same version, for example `v0.1.0`. GitHub Actions builds the program and publishes the release.
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Licenses of the libraries used are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

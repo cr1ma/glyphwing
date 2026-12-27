@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - name: Check the version and prepare the release notes
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $package = (cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json).packages |
+            Where-Object name -eq 'glyphwing'
+          if ($package.version -ne $version) { throw "Tag $version does not match Cargo.toml $($package.version)" }
+          $pattern = "(?ms)^## $([regex]::Escape($version))\s*?\n(.*?)(?=^## |\z)"
+          $notes = [regex]::Match((Get-Content CHANGELOG.md -Raw), $pattern).Groups[1].Value.Trim()
+          if (-not $notes) { throw "CHANGELOG.md has no section for $version" }
+          Set-Content notes.md $notes
+      - run: cargo test --locked --workspace
+      - run: cargo build --locked --release
+      - name: Pack and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $name = "glyphwing-$env:GITHUB_REF_NAME-windows-x64"
+          New-Item -ItemType Directory $name | Out-Null
+          Copy-Item target/release/glyphwing.exe, target/release/glyphwing_taskbar.dll, LICENSE, THIRD-PARTY-NOTICES.txt $name
+          Compress-Archive $name "$name.zip"
+          gh release create $env:GITHUB_REF_NAME "$name.zip" --verify-tag --title "Glyphwing $env:GITHUB_REF_NAME" --notes-file notes.md
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
