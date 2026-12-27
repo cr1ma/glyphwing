@@ -1,0 +1,28 @@
+[package]
+name = "glyphwing-taskbar"
+description = "Module that makes the Windows 11 taskbar transparent from inside Explorer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "glyphwing_taskbar"
+crate-type = ["cdylib"]
+
+[features]
+# Only writes the element tree to %TEMP%\glyphwing-taskbar.log and leaves the taskbar as it is.
+# Useful when a Windows update changes the taskbar.
+log = []
+
+[dependencies]
+windows-core = "0.62"
+
+[dependencies.windows]
+version = "0.62"
+features = [
+  "Win32_Foundation", "Win32_Security", "Win32_Graphics_Gdi",
+  "Win32_System_Com", "Win32_System_Ole", "Win32_System_LibraryLoader", "Win32_System_Threading",
+  "Win32_UI_WindowsAndMessaging",
+]
